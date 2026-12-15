@@ -1,0 +1,53 @@
+Bearable Timesheet
+Copyright (c) 2026 Aethos Solutions LLC
+
+The MIT licence in LICENSE covers this project's own source code.
+It does not cover the works below. Each keeps its own licence.
+
+Fonts
+-----
+Fraunces, Source Sans 3, Alegreya Sans SC, and Noto Color Emoji are
+shipped in this repository under the SIL Open Font License 1.1.
+The copyright lines and the licence text are in web/fonts/OFL.txt.
+These fonts cannot be relicensed under the MIT licence.
+Noto Color Emoji files: web/fallback-fonts/notocoloremoji/
+
+Trademarks
+----------
+assets/brand/google_g.png is Google's "G" mark, used for Sign in with
+Google. It is not covered by the MIT licence.
+web/img/affiliates/ contains third-party product marks (Deel, Rippling,
+Remote). Those marks stay with their owners.
+
+Vendored package
+----------------
+packages/fake_cloud_firestore/ is a local fork of fake_cloud_firestore,
+used only by tests. Its BSD licence is in
+packages/fake_cloud_firestore/LICENSE.
+
+Dart and Flutter packages
+-------------------------
+The app depends on Flutter and the packages in pubspec.yaml (and their
+transitive dependencies). They are not vendored in this repository and
+are not relicensed under the MIT licence. A production web build writes
+their licence texts to build/web/assets/NOTICES, which the site serves
+at /assets/NOTICES. Direct runtime packages:
+
+  cloud_firestore, cloud_functions, cupertino_icons, firebase_analytics,
+  firebase_app_check, firebase_auth, firebase_core, firebase_storage,
+  flutter, flutter_riverpod, flutter_web_plugins, go_router, image,
+  image_picker, intl, material_ui, timezone, web
+
+Cloud Functions packages
+------------------------
+functions/requirements.txt installs these at deploy. They are not in
+this repository. CairoSVG is LGPL-3.0-or-later and stays under that
+licence; it uses Cairo (LGPL-2.1 / MPL-1.1). The others:
+
+  firebase-functions   Apache-2.0
+  firebase-admin       Apache-2.0
+  python-dateutil      BSD-3-Clause
+  tzdata               Apache-2.0
+  resend               MIT
+  Pillow               MIT-CMU
+  cairocffi            BSD

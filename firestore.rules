@@ -1,0 +1,431 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // ===============================================================
+    // Assumed Data Model
+    // ===============================================================
+    //
+    // Collection: platformAdmins/{uid}
+    //   - email: string (required)
+    //   - createdAt: timestamp (required)
+    //   Writes: Cloud Functions only.
+    //
+    // Collection: users/{uid}
+    //   - email: string
+    //   - displayName: string
+    //   - lastTenantId: string (optional)
+    //   - memberships: list of maps {tenantId, name, role, status}
+    //   - createdAt, updatedAt: timestamp
+    //   Client may update lastTenantId + updatedAt only.
+    //
+    // Collection: emailIndex/{sha256(email)}  (functions only)
+    //   - uid: string
+    //   - pending: list of invite maps
+    //
+    // Collection: platformAudit/{id}  (functions write)
+    //   - actorUid, action, tenantId, detail, createdAt
+    //
+    // Collection: rateLimits/{uid}_{action}  (functions write)
+    //
+    // Collection: tenants/{tenantId}
+    //   - name: string
+    //   - status: 'active' | 'suspended'
+    //   - createdAt: timestamp
+    //   - createdBy: string ('' when a platform admin opened it via create_tenant)
+    //   - createdByPlatformAdmin: string (optional; platform admin uid, not an owner)
+    //   - ownerUid: string (billing owner; a user may own multiple workspaces)
+    //   - primaryAdminUids: list of string
+    //   - themePresetId: string (optional; default classic)
+    //   - iconUrl, iconPath: string (optional workspace mark)
+    //   - updatedAt: timestamp (optional; branding writes)
+
+    //
+    // Subcollection: tenants/{tid}/members/{uid}
+    //   - email, displayName: string
+    //   - role: 'admin' | 'worker'
+    //   - status: 'active' | 'deactivated'
+    //   - assignedProjectIds: list of string
+    //   - expectedMinutes: map weekday -> int (multiple of 15)
+    //   - timezone: IANA string
+    //   - createdAt, updatedAt: timestamp
+    //   Membership/role writes: Functions only.
+    //   Timezone: tenant admin only (any member, including themselves).
+    //
+    // Subcollection: tenants/{tid}/invites/{sha256(email)}
+    //   - email, role, assignedProjectIds, invitedBy, createdAt, status
+    //   Writes: Functions only.
+    //
+    // Subcollection: tenants/{tid}/projects/{pid}
+    //   - name: string, active: bool, createdAt: timestamp, createdBy: string
+    //   Subcollection categories/{cid}: name, active, createdAt
+    //
+    // Subcollection: tenants/{tid}/entries/{eid}  (functions write)
+    //   - tenantId, uid, workDate (YYYY-MM-DD)
+    //   - projectId, categoryId, projectName, categoryName
+    //   - description (3-200), durationMinutes (15-1440, % 15)
+    //   - editableUntil, createdAt, updatedAt: timestamp
+    //   - deletedAt: timestamp (optional; soft-delete — omitted from lists/export)
+    //
+    // Subcollection: tenants/{tid}/daySaves/{uid}_{workDate}  (functions write)
+    // Subcollection: tenants/{tid}/personalization/{uid}  (functions write)
+    // Subcollection: tenants/{tid}/dayUnlocks/{uid}_{workDate}  (functions write)
+    // Subcollection: tenants/{tid}/unlockAudit/{id}  (functions write)
+    //
+    // Collection: affiliateTools/{toolId}  (functions only)
+    //   - name, slug, blurb, affiliateUrl, linkStatus, archived, createdAt, updatedAt
+    // Collection: affiliateRecommendations/{adminUid_toolId}  (functions only)
+    //   - adminUid, toolId, createdAt, seed?
+    // Collection: affiliateSuggestions/{id}  (functions only)
+    //   - submittedByAdminUid, rawName, rawUrl?, why?, status, mergedIntoToolId?, createdAt
+    // Collection: reportRequests/{id}  (functions only)
+    //   - tenantId, requesterUid, description, status, createdAt, updatedAt, statusBy?
+    //
+    // ===============================================================
+
+    function isAuthenticated() {
+      return request.auth != null &&
+        request.auth.token.email_verified == true;
+    }
+
+    function isOwner(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+
+    function isPlatformAdmin() {
+      return isAuthenticated() &&
+        exists(/databases/$(database)/documents/platformAdmins/$(request.auth.uid));
+    }
+
+    function tenantDoc(tid) {
+      return get(/databases/$(database)/documents/tenants/$(tid)).data;
+    }
+
+    function tenantIsActive(tid) {
+      return exists(/databases/$(database)/documents/tenants/$(tid)) &&
+        tenantDoc(tid).status == 'active';
+    }
+
+    function memberPath(tid) {
+      return /databases/$(database)/documents/tenants/$(tid)/members/$(request.auth.uid);
+    }
+
+    function memberDoc(tid) {
+      return get(memberPath(tid)).data;
+    }
+
+    function isActiveMember(tid) {
+      return isAuthenticated() &&
+        tenantIsActive(tid) &&
+        exists(memberPath(tid)) &&
+        memberDoc(tid).status == 'active';
+    }
+
+    function isTenantAdmin(tid) {
+      return isActiveMember(tid) && memberDoc(tid).role == 'admin';
+    }
+
+    function canSupportRead() {
+      return isPlatformAdmin();
+    }
+
+    function validStringLength(data, field, minLen, maxLen) {
+      return data[field] is string &&
+        data[field].size() >= minLen &&
+        data[field].size() <= maxLen;
+    }
+
+    function assignedToProject(tid, projectId) {
+      return memberDoc(tid).role == 'admin' ||
+        projectId in memberDoc(tid).assignedProjectIds;
+    }
+
+    function isValidProject(data) {
+      return data.keys().hasOnly(['name', 'active', 'createdAt', 'createdBy', 'billable']) &&
+        validStringLength(data, 'name', 1, 200) &&
+        data.active is bool &&
+        (!('billable' in data) || data.billable is bool) &&
+        data.createdAt is timestamp &&
+        data.createdBy is string &&
+        data.createdBy.size() < 128;
+    }
+
+    function categoryEmojiOk(data) {
+      return !('emoji' in data) ||
+        (data.emoji is string &&
+          data.emoji.size() >= 1 &&
+          data.emoji.size() <= 8);
+    }
+
+    function isValidCategory(data) {
+      return validStringLength(data, 'name', 1, 200) &&
+        data.active is bool &&
+        data.createdAt is timestamp &&
+        categoryEmojiOk(data) &&
+        (
+          data.keys().hasOnly(['name', 'active', 'createdAt']) ||
+          data.keys().hasOnly(['name', 'active', 'createdAt', 'emoji']) ||
+          (
+            data.keys().hasOnly(['name', 'active', 'createdAt', 'tenantId', 'projectId']) &&
+            validStringLength(data, 'tenantId', 1, 128) &&
+            validStringLength(data, 'projectId', 1, 128)
+          ) ||
+          (
+            data.keys().hasOnly(['name', 'active', 'createdAt', 'tenantId', 'projectId', 'emoji']) &&
+            validStringLength(data, 'tenantId', 1, 128) &&
+            validStringLength(data, 'projectId', 1, 128)
+          )
+        );
+    }
+
+    match /platformAdmins/{uid} {
+      allow read: if isPlatformAdmin();
+      allow write: if false;
+    }
+
+    match /emailIndex/{emailKey} {
+      allow read, write: if false;
+    }
+
+    match /rateLimits/{id} {
+      allow read, write: if false;
+    }
+
+    match /platformAudit/{id} {
+      allow read: if isPlatformAdmin();
+      allow write: if false;
+    }
+
+    match /users/{uid} {
+      allow read: if isOwner(uid) || isPlatformAdmin();
+      allow create, delete: if false;
+      // Owner may update lastTenantId only.
+      allow update: if isOwner(uid) &&
+        request.resource.data.diff(resource.data).affectedKeys()
+          .hasOnly(['lastTenantId', 'updatedAt']) &&
+        request.resource.data.email == resource.data.email &&
+        request.resource.data.memberships == resource.data.memberships &&
+        (
+          !request.resource.data.diff(resource.data).affectedKeys()
+            .hasAny(['lastTenantId']) ||
+          (request.resource.data.lastTenantId is string &&
+            request.resource.data.lastTenantId.size() > 0 &&
+            request.resource.data.lastTenantId.size() < 128)
+        ) &&
+        request.resource.data.updatedAt is timestamp;
+    }
+
+
+    function knownThemePreset(id) {
+      return id is string && (
+        id == 'classic' || id == 'coral' || id == 'amber' ||
+        id == 'sage' || id == 'ocean' || id == 'sky' ||
+        id == 'violet' || id == 'rose' || id == 'fog' ||
+        id == 'graphite'
+      );
+    }
+
+    function brandingFieldsOnly() {
+      return request.resource.data.diff(resource.data).affectedKeys()
+        .hasOnly(['themePresetId', 'iconUrl', 'iconPath', 'updatedAt']);
+    }
+
+    function brandingUpdateOk() {
+      return brandingFieldsOnly() &&
+        request.resource.data.name == resource.data.name &&
+        request.resource.data.status == resource.data.status &&
+        request.resource.data.createdAt == resource.data.createdAt &&
+        request.resource.data.createdBy == resource.data.createdBy &&
+        (
+          !('ownerUid' in resource.data) ||
+          request.resource.data.ownerUid == resource.data.ownerUid
+        ) &&
+        request.resource.data.primaryAdminUids == resource.data.primaryAdminUids &&
+        knownThemePreset(request.resource.data.themePresetId) &&
+        (
+          !('iconUrl' in request.resource.data) ||
+          request.resource.data.iconUrl == null ||
+          (request.resource.data.iconUrl is string &&
+            request.resource.data.iconUrl.size() > 0 &&
+            request.resource.data.iconUrl.size() < 2048)
+        ) &&
+        (
+          !('iconPath' in request.resource.data) ||
+          request.resource.data.iconPath == null ||
+          (request.resource.data.iconPath is string &&
+            request.resource.data.iconPath.size() > 0 &&
+            request.resource.data.iconPath.size() < 512)
+        ) &&
+        (
+          !('updatedAt' in request.resource.data) ||
+          request.resource.data.updatedAt is timestamp
+        );
+    }
+
+    // Workspace currency: an ISO 4217 code, label only. Set at creation by
+    // create_workspace. Older workspaces without one (or opened via
+    // create_tenant) let an admin set it once; after that it never changes.
+    function currencyUpdateOk() {
+      return (!('currency' in resource.data) || resource.data.currency == null) &&
+        request.resource.data.diff(resource.data).affectedKeys()
+          .hasOnly(['currency', 'updatedAt']) &&
+        request.resource.data.currency is string &&
+        request.resource.data.currency.matches('^[A-Z]{3}$') &&
+        (
+          !('updatedAt' in request.resource.data) ||
+          request.resource.data.updatedAt is timestamp
+        );
+    }
+
+    match /tenants/{tid} {
+      allow get: if isActiveMember(tid) || canSupportRead();
+      allow list: if canSupportRead();
+      allow create, delete: if false;
+      allow update: if ((isTenantAdmin(tid) || isPlatformAdmin()) && brandingUpdateOk()) ||
+        (isTenantAdmin(tid) && currencyUpdateOk());
+
+      match /members/{uid} {
+        allow get: if isOwner(uid) || isTenantAdmin(tid) || canSupportRead();
+        allow list: if isTenantAdmin(tid) || canSupportRead();
+        allow create, delete: if false;
+        allow update: if isTenantAdmin(tid) &&
+          request.resource.data.diff(resource.data).affectedKeys()
+            .hasOnly(['timezone', 'updatedAt']) &&
+          request.resource.data.role == resource.data.role &&
+          request.resource.data.status == resource.data.status &&
+          request.resource.data.assignedProjectIds == resource.data.assignedProjectIds &&
+          request.resource.data.expectedMinutes == resource.data.expectedMinutes &&
+          request.resource.data.email == resource.data.email &&
+          request.resource.data.timezone is string &&
+          request.resource.data.timezone.size() > 0 &&
+          request.resource.data.timezone.size() < 80 &&
+          request.resource.data.timezone.matches(
+            '^(UTC|GMT|[A-Za-z]+(/[A-Za-z0-9_+-]+)+)$'
+          ) &&
+          request.resource.data.updatedAt is timestamp;
+      }
+
+      // Hourly billing and pay rates. Admins of this workspace only: never
+      // workers (not even their own), never support reads. Written by the
+      // set_member_rates and invite functions.
+      match /memberRates/{uid} {
+        allow read: if isTenantAdmin(tid);
+        allow write: if false;
+      }
+
+      match /invites/{inviteId} {
+        allow read: if isTenantAdmin(tid) || canSupportRead();
+        allow write: if false;
+      }
+
+      match /projects/{pid} {
+        allow get: if isTenantAdmin(tid) || canSupportRead() ||
+          (isActiveMember(tid) && assignedToProject(tid, pid));
+        // Worker list is not a directory: unfiltered queries fail because
+        // unassigned docs would match. whereIn of assigned ids is allowed.
+        allow list: if isTenantAdmin(tid) || canSupportRead() ||
+          (isActiveMember(tid) && assignedToProject(tid, pid));
+        allow create: if isTenantAdmin(tid) && isValidProject(request.resource.data) &&
+          request.resource.data.createdBy == request.auth.uid;
+        allow update: if isTenantAdmin(tid) && isValidProject(request.resource.data) &&
+          request.resource.data.createdAt == resource.data.createdAt &&
+          request.resource.data.createdBy == resource.data.createdBy;
+        allow delete: if false;
+
+        match /categories/{cid} {
+          allow read: if isTenantAdmin(tid) || canSupportRead() ||
+            (isActiveMember(tid) && assignedToProject(tid, pid));
+          allow create: if isTenantAdmin(tid) && isValidCategory(request.resource.data) &&
+            request.resource.data.tenantId == tid &&
+            request.resource.data.projectId == pid;
+          allow update: if isTenantAdmin(tid) && isValidCategory(request.resource.data) &&
+            request.resource.data.createdAt == resource.data.createdAt &&
+            (
+              (!('tenantId' in resource.data) && !('tenantId' in request.resource.data)) ||
+              (
+                request.resource.data.tenantId == resource.data.tenantId &&
+                request.resource.data.projectId == resource.data.projectId
+              )
+            );
+          allow delete: if false;
+        }
+      }
+
+      match /entries/{eid} {
+        allow read: if isTenantAdmin(tid) || canSupportRead() ||
+          (isActiveMember(tid) && resource.data.uid == request.auth.uid);
+        // Create, update, and delete go through callables so day total and
+        // lock instant use the member's current timezone.
+        allow create, update, delete: if false;
+      }
+
+      match /daySaves/{saveId} {
+        allow read, write: if false;
+      }
+
+      match /personalization/{uid} {
+        allow read: if isOwner(uid) || isTenantAdmin(tid) || canSupportRead();
+        allow write: if false;
+      }
+
+      // Timesheet listens on {uid}_{workDate} before any unlock exists.
+      // A get of a missing doc has null resource, so resource.data must not
+      // be read unless the doc is there. List stays constrained to own uid.
+      match /dayUnlocks/{unlockId} {
+        allow get: if isTenantAdmin(tid) || canSupportRead() ||
+          (isActiveMember(tid) &&
+            unlockId.split('_')[0] == request.auth.uid &&
+            unlockId.matches('^.+_\\d{4}-\\d{2}-\\d{2}$') &&
+            (resource == null || resource.data.uid == request.auth.uid));
+        allow list: if isTenantAdmin(tid) || canSupportRead() ||
+          (isActiveMember(tid) &&
+            resource.data.uid == request.auth.uid);
+        allow write: if false;
+      }
+
+      match /unlockAudit/{auditId} {
+        allow read: if isTenantAdmin(tid) || canSupportRead();
+        allow write: if false;
+      }
+    }
+
+    // Collection-group reads (admin Projects, timesheet categories). A nested
+    // match does not cover collectionGroup(); without this, list falls through
+    // to the deny below and a new category never appears.
+    match /{path=**}/categories/{cid} {
+      allow list: if resource.data.tenantId is string &&
+        resource.data.projectId is string &&
+        (
+          isTenantAdmin(resource.data.tenantId) ||
+          canSupportRead() ||
+          (
+            isActiveMember(resource.data.tenantId) &&
+            assignedToProject(resource.data.tenantId, resource.data.projectId)
+          )
+        );
+    }
+
+
+    // Admin favourites / affiliates (functions only).
+    match /affiliateTools/{toolId} {
+      allow read, write: if false;
+    }
+    match /affiliateRecommendations/{recId} {
+      allow read, write: if false;
+    }
+    match /affiliateSuggestions/{suggestionId} {
+      allow read, write: if false;
+    }
+    // Daily click counters per affiliate (functions only, no PII).
+    match /affiliateClicks/{toolId}/{document=**} {
+      allow read, write: if false;
+    }
+    // Report requests: tenant admins submit and platform admins triage via callables.
+    match /reportRequests/{requestId} {
+      allow read, write: if false;
+    }
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

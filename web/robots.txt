@@ -1,0 +1,11 @@
+# https://bearabletimesheet.com
+User-agent: *
+Allow: /
+Allow: /login
+Disallow: /app
+Disallow: /app/
+Disallow: /privacy
+Disallow: /terms
+Disallow: /about
+
+Sitemap: https://bearabletimesheet.com/sitemap.xml

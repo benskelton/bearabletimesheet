@@ -1,0 +1,513 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+  <meta name='impact-site-verification' value='2298b0ff-b734-4640-b6a1-4d73fe266957'>
+  <meta charset="UTF-8">
+  <meta content="IE=Edge" http-equiv="X-UA-Compatible">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Less time on timesheets. More time for work. Start with your usual day and change only what's different. Free.">
+  <meta name="robots" content="index, follow">
+  <meta name="author" content="Bearable Timesheet">
+
+  <!-- Open Graph -->
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Bearable Timesheet">
+  <meta property="og:url" content="https://bearabletimesheet.com/">
+  <meta property="og:title" content="Bearable Timesheet - Time tracking, less grizzly than usual.">
+  <meta property="og:description" content="Less time on timesheets. More time for work. Start with your usual day and change only what's different. Free.">
+  <meta property="og:image" content="https://bearabletimesheet.com/icons/Icon-512.png">
+  <meta property="og:image:width" content="512">
+  <meta property="og:image:height" content="512">
+  <meta property="og:locale" content="en_GB">
+
+  <!-- Twitter Card -->
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="Bearable Timesheet - Time tracking, less grizzly than usual.">
+  <meta name="twitter:description" content="Less time on timesheets. More time for work. Start with your usual day and change only what's different. Free.">
+  <meta name="twitter:image" content="https://bearabletimesheet.com/icons/Icon-512.png">
+
+  <meta name="theme-color" content="#F3EEE4">
+  <link rel="icon" type="image/png" href="/favicon.png"/>
+  <link rel="apple-touch-icon" href="/icons/Icon-192.png">
+  <title>Bearable Timesheet - Time tracking, less grizzly than usual.</title>
+  <link rel="canonical" href="https://bearabletimesheet.com/">
+  <link rel="stylesheet" href="/site.css">
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "Organization",
+        "@id": "https://bearabletimesheet.com/#organization",
+        "name": "Bearable Timesheet",
+        "url": "https://bearabletimesheet.com/",
+        "email": "contact@bearabletimesheet.com",
+        "logo": "https://bearabletimesheet.com/icons/Icon-512.png",
+        "parentOrganization": {
+          "@type": "Organization",
+          "name": "Aethos Solutions LLC",
+          "url": "https://aethossolutions.com",
+          "sameAs": ["https://www.linkedin.com/company/aethos-solutions-llc"],
+          "address": { "@type": "PostalAddress", "addressLocality": "Los Angeles", "addressRegion": "CA", "addressCountry": "US" }
+        }
+      },
+      {
+        "@type": "WebSite",
+        "@id": "https://bearabletimesheet.com/#website",
+        "url": "https://bearabletimesheet.com/",
+        "name": "Bearable Timesheet",
+        "description": "Less time on timesheets. More time for work. Start with your usual day and change only what's different. Free.",
+        "publisher": { "@id": "https://bearabletimesheet.com/#organization" }
+      },
+      {
+        "@type": "SoftwareApplication",
+        "@id": "https://bearabletimesheet.com/#app",
+        "name": "Bearable Timesheet",
+        "applicationCategory": "BusinessApplication",
+        "operatingSystem": "Web browser",
+        "url": "https://bearabletimesheet.com/",
+        "description": "Make timesheets easier for your team.",
+        "offers": {
+          "@type": "Offer",
+          "price": "0",
+          "priceCurrency": "USD",
+          "description": "Free to use."
+        },
+        "publisher": { "@id": "https://bearabletimesheet.com/#organization" }
+      }
+    ]
+  }
+  </script>
+  <!--
+    Warm the cache for /login once the home page has settled: same URLs and
+    request modes as the Flutter loader, low priority, 5s after load and then
+    on idle, skipped on Save-Data
+    or 2G. __FLUTTER_ENGINE_REVISION__ is filled in by tool/prepare_hosting.sh.
+  -->
+  <script>
+    (function () {
+      var rev = '__FLUTTER_ENGINE_REVISION__';
+      if (!/^[0-9a-f]{40}$/.test(rev) || !window.fetch) return;
+      var c = navigator.connection;
+      if (c && (c.saveData || /(^|-)2g$/.test(c.effectiveType || ''))) return;
+      function warm() {
+        var blink = navigator.vendor === 'Google Inc.' || navigator.userAgent.indexOf('Edg/') >= 0;
+        var chromium = blink && typeof ImageDecoder !== 'undefined' &&
+          typeof Intl.v8BreakIterator !== 'undefined' && typeof Intl.Segmenter !== 'undefined';
+        var base = 'https://www.gstatic.com/flutter-canvaskit/' + rev + '/' + (chromium ? 'chromium/' : '');
+        [base + 'canvaskit.wasm', base + 'canvaskit.js', '/main.dart.js'].forEach(function (url) {
+          fetch(url, { priority: 'low' }).then(function (r) { return r.arrayBuffer(); }).catch(function () {});
+        });
+      }
+      // Well clear of first paint: 5s after load, then the next idle moment
+      // (3s cap), so the app download never competes with the page itself.
+      function idle() {
+        if (window.requestIdleCallback) requestIdleCallback(warm, { timeout: 3000 });
+        else setTimeout(warm, 500);
+      }
+      function later() { setTimeout(idle, 5000); }
+      if (document.readyState === 'complete') later();
+      else window.addEventListener('load', later, { once: true });
+    })();
+  </script>
+</head>
+<body class="home">
+  <header class="wrap topnav home-nav">
+      <a class="brand" href="/">
+        <img class="mark" src="/icons/Icon-192.png" width="28" height="28" alt="">
+        <span>Bearable Timesheet</span>
+      </a>
+      <div class="links">
+        <a class="nav" href="/login">Sign In</a>
+      </div>
+  </header>
+
+  <main>
+    <section class="wrap hero home-hero">
+      <div class="home-hero-copy">
+        <h1 class="hero-title home-eyebrow">
+          <svg class="hero-title-svg" viewBox="0 0 640 128" role="img" aria-label="Time tracking, less grizzly than usual.">
+            <defs>
+              <!-- Smile arc: ends high (align with bear top), middle dips below the mark. -->
+              <path id="hero-smile-path" d="M 24 42 Q 320 188 616 42" fill="none"/>
+            </defs>
+            <text class="hero-title-text" fill="currentColor">
+              <textPath href="#hero-smile-path" startOffset="50%" text-anchor="middle">Time tracking, less grizzly than usual.</textPath>
+            </text>
+          </svg>
+          <span class="home-eyebrow-text">Time tracking, less grizzly than usual.</span>
+        </h1>
+        <p class="sub">Filling in timesheets remains unfashionable. This one assumes <span class="sub-accent">you have better things to do.</span></p>
+        <p class="sub-plain">Make timesheets easier for your team.</p>
+        <div class="home-actions">
+          <a class="cta" href="/login">Get Started, Free</a>
+          <a class="cta cta-quiet" href="#demo">Try the Worker Demo</a>
+        </div>
+        <p class="home-fine">No fee. No ads for workers.</p>
+      </div>
+      <div class="hero-crest">
+          <!-- The Bear's remark: line 1 for no-JS and crawlers; the script swaps
+               in one of forty-four at random before the (slow, CSS-only) reveal,
+               then cycles through them unless motion is reduced. -->
+          <p class="bear-bubble" id="bear-bubble">Hibernation doesn't log itself.</p>
+          <script>
+            (function () {
+              var lines = [
+                "Hibernation doesn't log itself.",
+                "Eight hours. Mostly looking for honey.",
+                "I bear no responsibility for your attendance.",
+                "No charge. No fuss. Frankly, no excitement either.",
+                "Free, and it won't pester you. Unlike my relatives.",
+                "No fee, no pop-ups. I find it rather restful.",
+                "It's free. I'd be more excited, but I'm a bear.",
+                "No subscription. I never commit to anything either.",
+                "No pop-ups. I find enough things popping up in the woods.",
+                "Ten seconds a day. I've spent longer deciding on a tree.",
+                "No training required. I learned it, and I'm a bear.",
+                "Quiet, free and unobtrusive. My ideal neighbour.",
+                "No credit card. I've never had one. Paws.",
+                "Some apps want your location. I've never known mine. It's been lovely.",
+                "Some apps watch your screen all day. Rather forward. We've only just met.",
+                "No per-seat pricing. Charging for seats is frankly beneath a bear.",
+                "No onboarding webinar. I sat through one in 1974. Still recovering.",
+                "It's free in the ordinary sense. Not the sinister one.",
+                "Logging hours is tedious. I've made a study of tedium. This is less.",
+                "Nobody loves a timesheet. I tried once. It didn't love me back.",
+                "Ten seconds of admin, then back to work. Or a nap. I won't tell.",
+                "It's a chore. We've made it a small one. I consider that heroic.",
+                "Grin and bear it? I've never grinned. Bad for the fur.",
+                "I'm told the bear puns are excessive. I can't bear to stop.",
+                "Paws for thought? I'd rather paws for lunch.",
+                "The bear necessities, and frankly not much else.",
+                "It's Friday afternoon. Of course you're doing it now.",
+                "Four fifty-nine on a Friday. A timesheet's natural habitat.",
+                "'Better than the last one.' Faint praise. We'll take it.",
+                "We don't sell your data. Frankly, nobody's asked.",
+                "Your hours are private. I doubt anyone's interested anyway.",
+                "Hibernation is five months unbilled. I'm still in arrears.",
+                "Honey foraging, two hours. Non-billable, sadly.",
+                "I'd log my naps, but there isn't enough room.",
+                "A slider for hours. Civilisation advances.",
+                "It remembers your usual day. More than my family does.",
+                "Your team will log their hours. Some of them, honestly.",
+                "I've been asked to hibernate less. I've asked them to email less.",
+                "I don't do stand-ups. I do lie-downs. Far more productive.",
+                "My KPIs are fish caught and naps taken. I'm exceeding both.",
+                "I put 'apex predator' on LinkedIn. The recruiters have gone quiet.",
+                "My door is always open. It's a cave. There isn't a door.",
+                "Open-plan office? I've lived in a forest for years. Overrated.",
+                "My performance review said 'growls in meetings'. Unfair. Mostly."
+              ];
+              var el = document.getElementById('bear-bubble');
+              if (!el) return;
+              // Every line is stacked, invisible, in the same grid cell, so the
+              // bubble is always as tall as the longest in whatever font renders
+              // it: no layout shift. Only the chosen line is shown or read.
+              el.textContent = '';
+              lines.forEach(function (t) {
+                var s = document.createElement('span');
+                s.className = 'bear-bubble-sizer';
+                s.setAttribute('aria-hidden', 'true');
+                s.textContent = t;
+                el.appendChild(s);
+              });
+              var shown = document.createElement('span');
+              shown.className = 'bear-bubble-line';
+              el.appendChild(shown);
+
+              // Lines come from a shuffled deck (Fisher-Yates): no repeats until
+              // all have shown, and a new deck never opens with the line just seen.
+              function shuffle(a) {
+                for (var i = a.length - 1; i > 0; i--) {
+                  var j = Math.floor(Math.random() * (i + 1));
+                  var t = a[i]; a[i] = a[j]; a[j] = t;
+                }
+                return a;
+              }
+              function deal(last) {
+                var d = shuffle(lines.map(function (_, i) { return i; }));
+                if (d.length > 1 && d[0] === last) {
+                  var k = 1 + Math.floor(Math.random() * (d.length - 1));
+                  d[0] = d[k]; d[k] = last;
+                }
+                return d;
+              }
+              var deck = deal(-1), pos = 0, current = deck[pos++];
+              shown.textContent = lines[current];
+
+              // Reduced motion: one random line, shown still. No cycling.
+              var still = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+              if (still) return;
+
+              // Calm cycling: each line holds ~12s, then fades out (1.2s), swaps
+              // and fades in (1.5s). The clock stops while the tab is hidden and
+              // while the bubble is hovered or focused; it takes focus only now,
+              // so keyboard users can pause it too. No aria-live: changes are
+              // not announced.
+              var HOLD = 12000, OUT = 1200, IN = 1500, TICK = 250;
+              var shownFor = 0, busy = false, started = false;
+              var hidden = document.hidden, hovered = false, focused = false;
+              el.tabIndex = 0;
+              document.addEventListener('visibilitychange', function () { hidden = document.hidden; });
+              el.addEventListener('mouseenter', function () { hovered = true; });
+              el.addEventListener('mouseleave', function () { hovered = false; });
+              el.addEventListener('focus', function () { focused = true; });
+              el.addEventListener('blur', function () { focused = false; });
+              function next() {
+                busy = true;
+                el.classList.add('is-out');
+                setTimeout(function () {
+                  if (pos >= deck.length) { deck = deal(current); pos = 0; }
+                  current = deck[pos++];
+                  shown.textContent = lines[current];
+                  el.classList.remove('is-out');
+                  setTimeout(function () { shownFor = 0; busy = false; }, IN);
+                }, OUT);
+              }
+              function start() {
+                if (started) return;
+                started = true;
+                setInterval(function () {
+                  if (busy || hidden || hovered || focused) return;
+                  shownFor += TICK;
+                  if (shownFor >= HOLD) next();
+                }, TICK);
+              }
+              // Begin counting once the slow first appearance has finished.
+              el.addEventListener('animationend', start);
+              setTimeout(start, 4000);
+            })();
+          </script>
+          <img class="hero-mark" src="/icons/Icon-192.png" width="70" height="70" alt="The Bear. It minds the hours.">
+        </div>
+    </section>
+
+    <section class="home-band" id="demo">
+      <div class="wrap home-demo">
+        <div class="home-demo-copy">
+          <article class="card">
+          <p><strong>Start with your usual day</strong>. Change only what's different. <strong>Smart defaults</strong>. <strong>Copyable common tasks</strong>.<br>A <strong>few taps</strong> and you are done.</p>
+        </article>
+        </div>
+        <div class="home-demo-toy">
+        <p class="home-demo-hint">Click 'Copy Usual Day'. Try to contain yourself.</p>
+        <figure class="try-day">
+          <div class="try-day-screen">
+            <span class="try-day-pill">Worker Demo</span>
+            <div class="try-day-head">
+              <div class="try-day-leading">
+                <span class="try-day-date">Tue, 6 Oct</span>
+                <span class="try-day-score" id="try-score">0h</span>
+              </div>
+              <button type="button" class="try-day-btn" id="try-usual">Copy Usual Day</button>
+            </div>
+            <div class="try-day-bar" id="try-bar">
+              <span class="try-day-seg" style="--edge:#934E43"></span>
+              <span class="try-day-seg" style="--edge:#006B79"></span>
+              <i class="try-day-expected" id="try-expected"></i>
+            </div>
+            <div class="try-day-well">
+              <p class="try-day-empty" id="try-empty">An empty Tuesday.</p>
+              <div class="try-day-group" style="--edge:#934E43" hidden>
+                <div class="try-day-project"><span>JR Hartley &amp; Co</span><span class="try-day-sum"></span></div>
+                <div class="try-day-tiles">
+                  <div class="try-day-tile" data-min="180" hidden><span class="try-day-lead"><span aria-hidden="true">&#x1F3A3;</span><b class="try-day-time">3h</b></span><span class="try-day-text"><b>Consulting</b><span class="try-day-desc">Fishing discussions</span></span></div>
+                  <div class="try-day-tile" data-min="120" hidden><span class="try-day-lead"><span aria-hidden="true">&#x1F50E;</span><b class="try-day-time">2h</b></span><span class="try-day-text"><b>Research</b><span class="try-day-desc">Locating Fly Fishing</span></span></div>
+                  <div class="try-day-tile" data-min="60" hidden><span class="try-day-lead"><span aria-hidden="true">&#x1F4DE;</span><b class="try-day-time">1h</b></span><span class="try-day-text"><b>Client calls</b><span class="try-day-desc">Phone calls</span></span></div>
+                </div>
+              </div>
+              <div class="try-day-group" style="--edge:#006B79" hidden>
+                <div class="try-day-project"><span>Internal</span><span class="try-day-sum"></span></div>
+                <div class="try-day-tiles">
+                  <div class="try-day-tile" data-min="60" hidden><span class="try-day-lead"><span aria-hidden="true">&#x1F5D3;&#xFE0F;</span><b class="try-day-time">1h</b></span><span class="try-day-text"><b>Meetings</b><span class="try-day-desc">Meeting about meetings</span></span></div>
+                  <div class="try-day-tile" data-min="30" hidden><span class="try-day-lead"><span aria-hidden="true">&#x2615;</span><b class="try-day-time">30m</b></span><span class="try-day-text"><b>Facilities</b><span class="try-day-desc">Kettle governance</span></span></div>
+                  <div class="try-day-tile" data-min="30" hidden><span class="try-day-lead"><span aria-hidden="true">&#x1F4E7;</span><b class="try-day-time">30m</b></span><span class="try-day-text"><b>Email</b><span class="try-day-desc">Reply-all containment</span></span></div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <p class="try-day-result" id="try-result" aria-live="polite"></p>
+        </figure>
+        </div>
+      </div>
+    </section>
+
+    <section class="wrap home-managers" id="managers" aria-labelledby="managers-title">
+      <p class="home-eyebrow-text">For the Timelords</p>
+      <div class="home-managers-head">
+        <h2 id="managers-title">Who did what, and for how long.</h2>
+        <p>All the hours in one place, and a way of getting them out again.</p>
+      </div>
+      <ol class="home-steps">
+        <li><span class="home-step-num" aria-hidden="true">1</span><span class="home-step-title">Invite your team</span><span class="home-step-line">They get an email. You get on with your day.</span></li>
+        <li><span class="home-step-num" aria-hidden="true">2</span><span class="home-step-title">Review the hours</span><span class="home-step-line">All present and correct. Or nearly.</span></li>
+        <li><span class="home-step-num" aria-hidden="true">3</span><span class="home-step-title">Export as spreadsheet</span><span class="home-step-line">One click. Accounts will be thrilled.</span></li>
+      </ol>
+    </section>
+
+    <div class="wrap stack home-stack">
+      <article class="card" id="marketing-managers-note">
+          <h2>Small print for managers</h2>
+          <p>You may still fill timesheets yourself. Your people almost certainly do. Nobody wants that afternoon. The hours get flaky when people would rather be working. Make the form less onerous and the picture gets oddly honest. Be kind to your staff and the books come out right. Who knew.</p>
+        </article>
+    </div>
+
+    <section class="home-band">
+      <div class="wrap">
+        <article id="marketing-pricing-card">
+          <h2>Free? You're pulling my leg</h2>
+          <p>No seats to buy. The Bear gets by on the odd sponsor, shown only to managers and labelled as such. Workers see no adverts.</p>
+        </article>
+      </div>
+    </section>
+
+    <div class="wrap home-close">
+      <p class="footnote">Less time on timesheets. More time for work.</p>
+      <div class="home-close-cta">
+        <div class="home-close-actions">
+          <a class="cta" href="/login">Get Started, Free</a>
+          <button type="button" class="cta cta-share" id="copy-home-link">Share to the Boss <span class="cta-share-mark" aria-hidden="true"><svg viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.59 13.51 15.42 17.49"/><path d="M15.41 6.51 8.59 10.49"/></svg></span></button>
+        </div>
+        <p class="home-fine">No fee. No ads for workers.</p>
+      </div>
+    </div>
+  </main>
+
+  <footer class="wrap footer home-footer">
+    <div class="home-footer-notes">
+      <p class="footer-note">Hosted on Google Cloud in the US. <a href="/privacy#dpa">DPA in our Privacy Policy</a>.</p>
+      <p class="footer-note">© 2026 Aethos Solutions LLC</p>
+    </div>
+    <div class="home-footer-links">
+      <a href="/privacy">Privacy Policy</a>
+      <span class="dot">·</span>
+      <a href="/terms">Terms of Use</a>
+      <span class="dot">·</span>
+      <a href="/about">About</a>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      var btn = document.getElementById('try-usual');
+      var result = document.getElementById('try-result');
+      var tiles = document.querySelectorAll('.try-day-tile');
+      var still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      var busy = false;
+      var filled = false;
+      var expected = 480;
+      // formatHoursSoFar: 0h, 30m, 2h, 1h30m.
+      function hoursSoFar(m) {
+        if (m <= 0) return '0h';
+        var h = Math.floor(m / 60), rem = m % 60;
+        if (h === 0) return rem + 'm';
+        if (rem === 0) return h + 'h';
+        return h + 'h' + rem + 'm';
+      }
+      // Two lines, then an ellipsis, as the app truncates.
+      function fit(t) {
+        var d = t.querySelector('.try-day-desc');
+        var n = d.lastChild;
+        if (!n || n.nodeType !== 3) return;
+        if (!n.full) n.full = n.data;
+        n.data = n.full;
+        var cut = n.full.length;
+        while (d.scrollHeight > d.clientHeight + 1 && cut > 1) n.data = n.full.slice(0, --cut).trimEnd() + '\u2026';
+      }
+      function refit() { tiles.forEach(function (t) { if (!t.hidden) fit(t); }); }
+      addEventListener('resize', refit);
+      if (document.fonts) document.fonts.ready.then(refit);
+      function update() {
+        tiles.forEach(function (t) { if (!t.hidden && !t.fitted) { t.fitted = true; fit(t); } });
+        var day = 0;
+        var groups = document.querySelectorAll('.try-day-group');
+        var segs = document.querySelectorAll('.try-day-seg');
+        var minutes = [];
+        groups.forEach(function (g) {
+          var m = 0;
+          g.querySelectorAll('.try-day-tile:not([hidden])').forEach(function (t) { m += +t.dataset.min; });
+          g.hidden = !m;
+          g.querySelector('.try-day-sum').textContent = hoursSoFar(m);
+          minutes.push(m);
+          day += m;
+        });
+        var span = day > expected ? day : expected;
+        minutes.forEach(function (m, i) {
+          if (!segs[i]) return;
+          segs[i].style.width = (span ? m / span * 100 : 0) + '%';
+        });
+        var at = span ? expected / span * 100 : 100;
+        document.getElementById('try-expected').style.left =
+          'min(calc(100% - 1.5px), max(0px, calc(' + at + '% - 1px)))';
+        document.getElementById('try-empty').hidden = day > 0;
+        document.getElementById('try-score').textContent = hoursSoFar(day);
+      }
+      function clear() {
+        tiles.forEach(function (t) { t.hidden = true; });
+        result.textContent = '';
+        filled = false;
+        btn.textContent = 'Copy Usual Day';
+        update();
+      }
+      function fill() {
+        busy = true;
+        btn.textContent = 'Copy Usual Day';
+        tiles.forEach(function (t, i) {
+          setTimeout(function () {
+            t.hidden = false;
+            update();
+            if (i < tiles.length - 1) return;
+            result.textContent = '4 seconds. Previous record: most of Friday afternoon.';
+            btn.textContent = 'Again?';
+            filled = true;
+            busy = false;
+          }, still ? 0 : (i + 1) * 300);
+        });
+      }
+      btn.addEventListener('click', function () {
+        if (busy) return;
+        if (filled) clear();
+        fill();
+      });
+    })();
+  </script>
+  <p class="home-toast" id="link-toast" role="status" aria-live="polite" hidden>Link copied.</p>
+  <script>
+    (function () {
+      var btn = document.getElementById('copy-home-link');
+      var toast = document.getElementById('link-toast');
+      if (!btn || !toast) return;
+      var url = 'https://bearabletimesheet.com';
+      var timer = 0;
+      function show() {
+        toast.hidden = false;
+        clearTimeout(timer);
+        timer = setTimeout(function () { toast.hidden = true; }, 3000);
+      }
+      function fallback() {
+        var area = document.createElement('textarea');
+        area.value = url;
+        area.setAttribute('readonly', '');
+        area.style.position = 'fixed';
+        area.style.left = '-9999px';
+        document.body.appendChild(area);
+        area.select();
+        var ok = false;
+        try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+        document.body.removeChild(area);
+        return ok;
+      }
+      btn.addEventListener('click', function () {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(url).then(show, function () {
+            if (fallback()) show();
+          });
+          return;
+        }
+        if (fallback()) show();
+      });
+    })();
+  </script>
+</body>
+</html>

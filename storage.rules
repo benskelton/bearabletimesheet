@@ -1,0 +1,51 @@
+rules_version = '2';
+service firebase.storage {
+  match /b/{bucket}/o {
+    function isAuthenticated() {
+      return request.auth != null &&
+        request.auth.token.email_verified == true;
+    }
+
+    // Auth custom claims (set by start_session and membership callables).
+    // A removed admin's ID token can keep adminTenants for up to an hour.
+    // Do NOT use firestore.get/
+    // exists here: with Firestore App Check enforced, those cross-service
+    // lookups fail closed and every icon upload 403s.
+    function isPlatformAdmin() {
+      return isAuthenticated() &&
+        request.auth.token.get('platformAdmin', false) == true;
+    }
+
+    function isTenantAdmin(tid) {
+      return isAuthenticated() &&
+        tid in request.auth.token.get('adminTenants', []);
+    }
+
+    function isActiveMember(tid) {
+      return isAuthenticated() &&
+        tid in request.auth.token.get('memberTenants', []);
+    }
+
+    // Workspace mark (PNG <= 1MiB). Tenant admin or platform admin.
+    // Browser uploads also need bucket CORS (see storage.cors.json).
+    match /tenants/{tid}/icon.png {
+      allow read: if isActiveMember(tid) || isPlatformAdmin();
+      allow write: if (isTenantAdmin(tid) || isPlatformAdmin()) &&
+        request.resource.size < 1 * 1024 * 1024 &&
+        request.resource.contentType == 'image/png';
+      allow delete: if isTenantAdmin(tid) || isPlatformAdmin();
+    }
+
+    // Affiliate logos: 64px PNGs written only by save_affiliate_tool (Admin
+    // SDK bypasses rules). Served via public GCS object URLs (App Check blocks
+    // the Firebase download endpoint for images); read rule kept for clarity.
+    match /affiliate-logos/{file} {
+      allow read: if true;
+      allow write: if false;
+    }
+
+    match /{allPaths=**} {
+      allow read, write: if false;
+    }
+  }
+}

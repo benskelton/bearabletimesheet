@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+  <!--
+    Flutter SPA shell for /login and /app only.
+    Marketing and legal pages are pure static HTML (see home.html, privacy.html,
+    terms.html, about.html) and are swapped in by tool/prepare_hosting.sh.
+  -->
+  <base href="$FLUTTER_BASE_HREF">
+
+  <meta charset="UTF-8">
+  <meta content="IE=Edge" http-equiv="X-UA-Compatible">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="author" content="Bearable Timesheet">
+
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black">
+  <meta name="apple-mobile-web-app-title" content="Bearable Timesheet">
+  <link rel="apple-touch-icon" href="icons/Icon-192.png">
+  <link rel="icon" type="image/png" href="favicon.png"/>
+  <!-- meta:share -->
+  <meta name="description" content="Sign in to Bearable Timesheet. Time tracking, less grizzly than usual.">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Bearable Timesheet">
+  <meta property="og:url" content="https://bearabletimesheet.com/login">
+  <meta property="og:title" content="Sign in - Bearable Timesheet">
+  <meta property="og:description" content="Sign in to Bearable Timesheet. Time tracking, less grizzly than usual.">
+  <meta property="og:image" content="https://bearabletimesheet.com/icons/Icon-512.png">
+  <meta property="og:image:width" content="512">
+  <meta property="og:image:height" content="512">
+  <meta property="og:locale" content="en_GB">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="Sign in - Bearable Timesheet">
+  <meta name="twitter:description" content="Sign in to Bearable Timesheet. Time tracking, less grizzly than usual.">
+  <meta name="twitter:image" content="https://bearabletimesheet.com/icons/Icon-512.png">
+  <!-- /meta:share -->
+
+  <title>Sign in - Bearable Timesheet</title>
+  <meta name="theme-color" content="#F3EEE4">
+  <!--
+    Last workspace theme, written by rememberWorkspaceTheme
+    (lib/platform/theme_cache_web.dart). Key bearable.theme holds JSON with
+    canvas, ink, chipFace, mist, accent, header; the older bearable.themeCanvas
+    and bearable.themeInk keys are a fallback. Runs before first paint so a
+    refresh paints the workspace scheme, not Classic. Invalid values are
+    ignored and the CSS defaults stand.
+  -->
+  <script>
+    (function () {
+      try {
+        var hex = /^#[0-9A-Fa-f]{6}$/;
+        var t = {};
+        try { t = JSON.parse(localStorage.getItem('bearable.theme') || '{}') || {}; } catch (e) {}
+        if (!t.canvas) t.canvas = localStorage.getItem('bearable.themeCanvas');
+        if (!t.ink) t.ink = localStorage.getItem('bearable.themeInk');
+        var root = document.documentElement;
+        var vars = { canvas: '--bt-canvas', ink: '--bt-ink', chipFace: '--bt-chip', mist: '--bt-mist', accent: '--bt-accent', header: '--bt-header' };
+        for (var k in vars) {
+          if (hex.test(t[k] || '')) root.style.setProperty(vars[k], t[k]);
+        }
+        var bar = hex.test(t.header || '') ? t.header : t.canvas;
+        if (hex.test(bar || '')) {
+          var meta = document.querySelector('meta[name="theme-color"]');
+          if (meta) meta.setAttribute('content', bar);
+        }
+        // bearable.workspaceIcon is written by rememberWorkspaceIcon
+        // (lib/platform/theme_cache_web.dart). A non-empty value means the
+        // header mark is custom, so the boot bear stays out of that slot.
+        // /login is the sign-in chrome and always shows the bear.
+        var path = location.pathname.replace(/\/+$/, '') || '/';
+        var icon = localStorage.getItem('bearable.workspaceIcon');
+        if (icon && path !== '/login') root.classList.add('bt-custom-mark');
+      } catch (e) {}
+    })();
+  </script>
+  <style>
+    html, body {
+      background: var(--bt-canvas, #F3EEE4);
+      color: var(--bt-ink, #2A241C);
+      height: 100%;
+      margin: 0;
+    }
+    /* Behind the scene. A route change can clear a frame; keep that frame
+       the workspace colour, not the browser's. */
+    flutter-view, flt-glass-pane {
+      background: var(--bt-canvas, #F3EEE4);
+    }
+    /* Boot placeholder: a static copy of the Flutter sign-in chrome so the
+       hand-off does not jump. Header = the sign-in AppBar (56px, canvas,
+       BearMark 48px box at 8px left, title at 72px in SourceSans3 600 16px,
+       letter-spacing 0.15, line box 23.2px, plus Flutter's proportional
+       leading offset). Below it, PaperScaffold's wash (canvas, chipFace,
+       mist; corner to corner, so the angle follows the viewport). Spinner:
+       a CSS copy of PixelSpinner as LoadingScene.bare draws it, dead centre.
+       Inert; fades out once Flutter has drawn (see below). */
+    @font-face { font-family: SourceSans3; src: url("assets/assets/fonts/SourceSans3-SemiBold.ttf") format("truetype"); font-weight: 600; font-display: block; }
+    #boot {
+      position: fixed; inset: 0; z-index: 1;
+      pointer-events: none; user-select: none;
+      transition: opacity 180ms ease-out;
+    }
+    #boot .wash {
+      position: absolute; left: 0; right: 0; top: 56px; bottom: 0;
+      background: linear-gradient(var(--wash-angle, 135deg), var(--bt-canvas, #F3EEE4) 0%, var(--bt-chip, #EFE6D8) 55%, var(--bt-mist, #E8E1D4) 100%);
+    }
+    #boot header { position: absolute; left: 0; right: 0; top: 0; height: 56px; background: var(--bt-header, var(--bt-canvas, #F3EEE4)); }
+    #boot header img { position: absolute; left: 8px; top: 4px; width: 48px; height: 48px; image-rendering: pixelated; }
+    html.bt-custom-mark #boot header img { visibility: hidden; }
+    #boot header span {
+      position: absolute; left: 72px; top: 18.07px; white-space: nowrap;
+      font: 600 16px/23.2px SourceSans3, system-ui, sans-serif; letter-spacing: 0.15px;
+    }
+    #boot .spin { position: absolute; left: 50%; top: 50%; margin: -20px 0 0 -20px; }
+    #boot .spin {
+      width: 40px; height: 40px;
+      animation: boot-turn 800ms linear infinite;
+    }
+    #boot i { position: absolute; width: 4px; height: 4px; background: var(--bt-accent, #8C4A32); }
+    #boot i:nth-child(1) { left: 18px; top: 2px; opacity: 1.000; }
+    #boot i:nth-child(2) { left: 26px; top: 4px; opacity: 0.928; }
+    #boot i:nth-child(3) { left: 32px; top: 10px; opacity: 0.857; }
+    #boot i:nth-child(4) { left: 34px; top: 18px; opacity: 0.785; }
+    #boot i:nth-child(5) { left: 32px; top: 26px; opacity: 0.713; }
+    #boot i:nth-child(6) { left: 26px; top: 32px; opacity: 0.642; }
+    #boot i:nth-child(7) { left: 18px; top: 34px; opacity: 0.570; }
+    #boot i:nth-child(8) { left: 10px; top: 32px; opacity: 0.498; }
+    #boot i:nth-child(9) { left: 4px; top: 26px; opacity: 0.427; }
+    #boot i:nth-child(10) { left: 2px; top: 18px; opacity: 0.355; }
+    #boot i:nth-child(11) { left: 4px; top: 10px; opacity: 0.283; }
+    #boot i:nth-child(12) { left: 10px; top: 4px; opacity: 0.212; }
+    @keyframes boot-turn { to { transform: rotate(1turn); } }
+    @keyframes boot-pulse { 50% { opacity: 0.45; } }
+    @media (prefers-reduced-motion: reduce) {
+      #boot { transition: none; }
+      #boot .spin { animation: boot-pulse 2.4s ease-in-out infinite; }
+    }
+    #boot.is-gone { opacity: 0; }
+  </style>
+  <!--
+    Engine and app download alongside the placeholder. Must match what
+    the Flutter loader asks for, or Chrome fetches twice:
+    canvaskit.wasm via fetch() (CORS, no credentials), canvaskit.js via
+    import() (module, CORS) and main.dart.js as a classic script.
+    __FLUTTER_ENGINE_REVISION__ is filled in by tool/prepare_hosting.sh;
+    left alone (local dev), no hints go out.
+  -->
+  <script>
+    (function () {
+      var rev = '__FLUTTER_ENGINE_REVISION__';
+      if (!/^[0-9a-f]{40}$/.test(rev)) return;
+      var blink = navigator.vendor === 'Google Inc.' || navigator.userAgent.indexOf('Edg/') >= 0;
+      var chromium = blink && typeof ImageDecoder !== 'undefined' &&
+        typeof Intl.v8BreakIterator !== 'undefined' && typeof Intl.Segmenter !== 'undefined';
+      var base = 'https://www.gstatic.com/flutter-canvaskit/' + rev + '/' + (chromium ? 'chromium/' : '');
+      function hint(rel, href, as, type, cors) {
+        var l = document.createElement('link');
+        l.rel = rel; l.href = href;
+        if (as) l.as = as;
+        if (type) l.type = type;
+        if (cors) l.crossOrigin = 'anonymous';
+        document.head.appendChild(l);
+      }
+      hint('preload', base + 'canvaskit.wasm', 'fetch', 'application/wasm', true);
+      hint('modulepreload', base + 'canvaskit.js', null, null, true);
+      hint('preload', 'main.dart.js', 'script');
+    })();
+  </script>
+  <link rel="preload" href="assets/assets/fonts/SourceSans3-SemiBold.ttf" as="font" type="font/ttf" crossorigin>
+  <link rel="manifest" href="manifest.json">
+</head>
+<body>
+  <!--
+    FlutterFire web inits Auth during initializeApp. useAuthEmulator() after
+    that throws auth/emulator-config-failed and is swallowed, so a release
+    build on 127.0.0.1 talks to production (configuration-not-found).
+    Rewrite Auth endpoints only on loopback, before Flutter loads.
+  -->
+  <script>
+    (function () {
+      var host = location.hostname;
+      if (host !== 'localhost' && host !== '127.0.0.1') return;
+      sessionStorage.setItem('[DEFAULT]-firebaseEmulatorOrigin', 'http://127.0.0.1:9099');
+      var pairs = [
+        ['https://identitytoolkit.googleapis.com', 'http://127.0.0.1:9099/identitytoolkit.googleapis.com'],
+        ['https://securetoken.googleapis.com', 'http://127.0.0.1:9099/securetoken.googleapis.com']
+      ];
+      function rewrite(url) {
+        if (typeof url !== 'string') return url;
+        for (var i = 0; i < pairs.length; i++) {
+          if (url.indexOf(pairs[i][0]) === 0) return pairs[i][1] + url.slice(pairs[i][0].length);
+        }
+        return url;
+      }
+      var origFetch = window.fetch;
+      window.fetch = function (input, init) {
+        if (typeof input === 'string') return origFetch(rewrite(input), init);
+        if (input && typeof input.url === 'string') {
+          var next = rewrite(input.url);
+          if (next !== input.url) return origFetch(next, init);
+        }
+        return origFetch(input, init);
+      };
+    })();
+  </script>
+  <div id="boot" aria-busy="true" role="status" aria-label="Loading">
+    <div class="wash"></div>
+    <header><img src="assets/assets/logo.png" width="48" height="48" alt=""><span>Bearable Timesheet</span></header>
+    <div class="spin"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+  </div>
+  <script>
+    (function () {
+      // Flutter's wash runs corner to corner of the body, so match its angle.
+      function wash() {
+        var boot = document.getElementById('boot');
+        if (!boot) return removeEventListener('resize', wash);
+        var deg = 180 - Math.atan2(innerWidth, innerHeight - 56) * 180 / Math.PI;
+        boot.style.setProperty('--wash-angle', deg + 'deg');
+      }
+      wash();
+      addEventListener('resize', wash);
+    })();
+  </script>
+  <script>
+    // Fade out once Flutter has a real screen up ('bt-first-screen', from
+    // announceFirstScreen in lib/boot_images.dart). Flutter's own first frame
+    // can be an empty router frame, so it only arms a 2.5s fallback.
+    (function () {
+      var done = false;
+      function leave() {
+        if (done) return;
+        done = true;
+        var boot = document.getElementById('boot');
+        if (!boot) return;
+        boot.classList.add('is-gone');
+        setTimeout(function () { boot.remove(); }, 200);
+      }
+      window.addEventListener('bt-first-screen', leave, { once: true });
+      window.addEventListener('flutter-first-frame', function () {
+        setTimeout(leave, 2500);
+      }, { once: true });
+    })();
+  </script>
+  <!--
+    Some browsers report visualViewport in physical pixels while
+    clientWidth stays in CSS pixels. Flutter multiplies that by
+    devicePixelRatio, so a phone is laid out as a desktop and taps miss.
+    Chrome DevTools device mode does this with a ratio that matches DPR.
+    A Samsung A8 often does not: the viewport ratio is 3 while DPR is
+    2.625. The width ratio is the real scale. Height uses that same
+    scale, so an open keyboard (shorter visual height only) stays
+    shorter. Pinch-zoom (scale != 1) is left alone.
+  -->
+  <script>
+    (function () {
+      var proto = window.VisualViewport && VisualViewport.prototype;
+      if (!proto) return;
+      var widthDesc = Object.getOwnPropertyDescriptor(proto, 'width');
+      var heightDesc = Object.getOwnPropertyDescriptor(proto, 'height');
+      if (!widthDesc || !widthDesc.get || !heightDesc || !heightDesc.get) return;
+      function cssWidth() { return document.documentElement.clientWidth || window.innerWidth || 0; }
+      function cssSize(vv) {
+        var rawW = widthDesc.get.call(vv);
+        var rawH = heightDesc.get.call(vv);
+        var cssW = cssWidth();
+        if ((vv.scale || 1) !== 1 || !(cssW > 0) || !(rawW > cssW * 1.5)) {
+          return { w: rawW, h: rawH };
+        }
+        var factor = rawW / cssW;
+        return { w: rawW / factor, h: rawH / factor };
+      }
+      Object.defineProperty(proto, 'width', {
+        configurable: true,
+        enumerable: widthDesc.enumerable,
+        get: function () { return cssSize(this).w; }
+      });
+      Object.defineProperty(proto, 'height', {
+        configurable: true,
+        enumerable: heightDesc.enumerable,
+        get: function () { return cssSize(this).h; }
+      });
+    })();
+  </script>
+  <script src="flutter_bootstrap.js" async></script>
+</body>
+</html>

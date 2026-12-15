@@ -1,0 +1,69 @@
+# Flutter
+.dart_tool/
+.flutter-plugins
+.flutter-plugins-dependencies
+.packages
+.pub-cache/
+.pub/
+build/
+coverage/
+
+# IDE
+.idea/
+.vscode/
+*.iml
+
+# Local agent config
+/.cursor/
+/.agents/
+/.claude/
+
+# Secrets — never commit
+.env
+.env.local
+.env.*.local
+functions/.env
+**/serviceAccount*.json
+**/*-firebase-adminsdk-*.json
+**/google-services.json
+**/GoogleService-Info.plist
+secrets/
+tool/app_check_recaptcha_site_key
+
+# Firebase / emulators
+/firebase.json
+firebase-debug.log
+firestore-debug.log
+ui-debug.log
+pubsub-debug.log
+database-debug.log
+auth-debug.log
+*.log
+.firebase/
+
+# Python
+functions/venv/
+functions/__pycache__/
+functions/**/__pycache__/
+*.pyc
+.pytest_cache/
+
+# Node (rules tests)
+test/rules/node_modules/
+test/rules/package-lock.json
+chromedriver/
+
+# OS
+.DS_Store
+
+# improvement_loop status lock
+loop_status.txt
+
+# Marketing video ads
+/ads/
+
+# Plans, specs, and prompts
+/docs/
+
+# Local drafts
+/scratch/
